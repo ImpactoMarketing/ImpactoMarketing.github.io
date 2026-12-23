@@ -10,6 +10,7 @@ import android.print.*;
 import android.webkit.*;
 import android.util.Base64;
 import android.widget.Toast;
+import android.widget.EditText;
 import java.io.*;
 
 public class MainActivity extends Activity {
@@ -30,6 +31,7 @@ public class MainActivity extends Activity {
   });
   web.setWebChromeClient(new WebChromeClient(){
    @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> c,FileChooserParams p){if(chooser!=null)chooser.onReceiveValue(null);chooser=c;try{startActivityForResult(p.createIntent(),OPEN);}catch(Exception e){chooser.onReceiveValue(null);chooser=null;message("Não foi possível abrir o seletor.");}return true;}
+   @Override public boolean onJsPrompt(WebView v,String url,String msg,String value,JsPromptResult result){EditText input=new EditText(MainActivity.this);input.setSingleLine(true);input.setText(value);new AlertDialog.Builder(MainActivity.this).setMessage(msg).setView(input).setPositiveButton("Guardar",(a,b)->result.confirm(input.getText().toString())).setNegativeButton("Cancelar",(a,b)->result.cancel()).setOnCancelListener(a->result.cancel()).show();return true;}
    @Override public boolean onJsAlert(WebView v,String url,String msg,JsResult result){new AlertDialog.Builder(MainActivity.this).setMessage(msg).setPositiveButton("OK",(a,b)->result.confirm()).setOnCancelListener(a->result.cancel()).show();return true;}
    @Override public boolean onJsConfirm(WebView v,String url,String msg,JsResult result){new AlertDialog.Builder(MainActivity.this).setMessage(msg).setPositiveButton("Continuar",(a,b)->result.confirm()).setNegativeButton("Cancelar",(a,b)->result.cancel()).setOnCancelListener(a->result.cancel()).show();return true;}
   });

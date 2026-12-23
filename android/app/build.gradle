@@ -2,6 +2,6 @@ plugins { id 'com.android.application' }
 android {
  namespace 'br.com.iltalk.office'
  compileSdk 35
- defaultConfig { applicationId 'br.com.iltalk.office'; minSdk 29; targetSdk 35; versionCode 1; versionName '0.1.0' }
+ defaultConfig { applicationId 'br.com.iltalk.office'; minSdk 29; targetSdk 35; versionCode 2; versionName '0.2.0' }
  buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
 }

@@ -22,19 +22,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: il-office-test-signing-v1
+      - run: node --check office/office.js && node scripts/test-sheet-engine.mjs && node scripts/check-office-install.mjs
       - run: python3 scripts/package-android.py
       - run: gradle -p android assembleDebug bundleRelease --no-daemon
       - name: Publish test packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk IL-Office-0.1.0-teste.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab IL-Office-0.1.0-teste.aab
-          gh release view office-v0.1.0 >/dev/null 2>&1 || gh release create office-v0.1.0 --title 'IL Office 0.1.0 — Android de teste' --notes 'Word e Planilhas. Android 10+. APK e AAB assinados com chave de teste; AAB não é instalável diretamente nem pronto para publicação na Play Store. Guarde os ficheiros antes de fechar. Sem sincronização automática. A compilação não substitui testes em aparelho físico.' --prerelease
-          gh release upload office-v0.1.0 IL-Office-0.1.0-teste.apk IL-Office-0.1.0-teste.aab --clobber
+          cp android/app/build/outputs/apk/debug/app-debug.apk IL-Office-0.2.0-teste.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab IL-Office-0.2.0-teste.aab
+          gh release view office-v0.2.0 >/dev/null 2>&1 || gh release create office-v0.2.0 --title 'IL Office 0.2.0 — Android de teste' --notes 'Word e Planilhas. Android 10+. APK e AAB assinados com chave de teste; AAB não é instalável diretamente nem pronto para publicação na Play Store. Guarde os ficheiros antes de fechar. Sem sincronização automática. A compilação não substitui testes em aparelho físico.' --prerelease
+          gh release upload office-v0.2.0 IL-Office-0.2.0-teste.apk IL-Office-0.2.0-teste.aab --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: IL-Office-Android-teste
           path: |
-            IL-Office-0.1.0-teste.apk
-            IL-Office-0.1.0-teste.aab
+            IL-Office-0.2.0-teste.apk
+            IL-Office-0.2.0-teste.aab
