@@ -2,6 +2,8 @@ package br.com.iltalk.office;
 
 import android.app.*;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
 import android.content.*;
 import android.net.Uri;
 import android.print.*;
@@ -38,7 +40,14 @@ public class MainActivity extends Activity {
    if(data.length()>42000000){message("Use um ficheiro até 30 MB.");return;}
    try{final byte[] bytes=Base64.decode(data,Base64.DEFAULT);runOnUiThread(()->{if(pending!=null){message("Conclua primeiro a gravação anterior.");return;}pending=bytes;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime==null||mime.isEmpty()?"application/octet-stream":mime);i.putExtra(Intent.EXTRA_TITLE,name.replaceAll("[\\\\/:*?\"<>|]","-"));try{startActivityForResult(i,SAVE);}catch(Exception e){pending=null;message("Não foi possível guardar.");}});}catch(Exception e){message("Não foi possível preparar o ficheiro.");}
   }
-  @JavascriptInterface public void print(){runOnUiThread(()->{PrintManager pm=(PrintManager)getSystemService(PRINT_SERVICE);pm.print("IL Office",web.createPrintDocumentAdapter("IL Office"),new PrintAttributes.Builder().build());});}
+  @JavascriptInterface public void print(){runOnUiThread(()->{PrintManager pm=(PrintManager)getSystemService(PRINT_SERVICE);PrintDocumentAdapter inner=web.createPrintDocumentAdapter("IL Office");
+    PrintDocumentAdapter adapter=new PrintDocumentAdapter(){
+      @Override public void onStart(){inner.onStart();}
+      @Override public void onLayout(PrintAttributes oldA,PrintAttributes newA,CancellationSignal cancel,LayoutResultCallback callback,Bundle extras){inner.onLayout(oldA,newA,cancel,callback,extras);}
+      @Override public void onWrite(PageRange[] pages,ParcelFileDescriptor destination,CancellationSignal cancel,WriteResultCallback callback){inner.onWrite(pages,destination,cancel,callback);}
+      @Override public void onFinish(){inner.onFinish();web.evaluateJavascript("window.dispatchEvent(new Event('afterprint'))",null);}
+    };
+    pm.print("IL Office",adapter,new PrintAttributes.Builder().build());});}
  }
  @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);
   if(request==OPEN&&chooser!=null){chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));chooser=null;}
