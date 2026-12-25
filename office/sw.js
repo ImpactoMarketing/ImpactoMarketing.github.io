@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='il-office-local-v2';
+const CACHE='il-office-local-v3';
 const FILES=['/office/','/office/word/','/office/planilhas/','/office/office.js?v=sheet-2','/office/sheet-engine.js?v=2','/office/photo-gestures.js?v=3','/office/photo-retouch.js?v=1','/office/photo-controls.js?v=1','/office/install.js','/office/vendor/docx.umd.js','/office/vendor/xlsx.full.min.js','/mioko-live-chat-v2.js','/mioko-text-chat.css','/assets/leao-neon.webp','/assets/il-impacto-marketing-logo.webp','/office/manifest.webmanifest','/office/word.webmanifest','/office/planilhas.webmanifest',...['office','word','planilhas'].flatMap(k=>[192,512].map(s=>`/office/icons/${k}-${s}.png`))];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('il-office-local-')&&k!==CACHE).map(k=>caches.delete(k))))));
